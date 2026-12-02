@@ -1,3 +1,34 @@
+class Geo {
+  const Geo({required this.lat, required this.lng});
+
+  final double lat;
+  final double lng;
+
+  factory Geo.fromJson(Map<String, dynamic> j) => Geo(
+    lat: double.parse(j['lat'] as String),
+    lng: double.parse(j['lng'] as String),
+  );
+
+  Map<String, dynamic> toJson() => {'lat': '$lat', 'lng': '$lng'};
+}
+
+class Address {
+  const Address({required this.city, required this.geo});
+
+  final String city;
+  final Geo geo;
+
+  factory Address.fromJson(Map<String, dynamic> j) {
+    final geo = j['geo'] as Map<String, dynamic>?;
+    return Address(
+      city: j['city'] as String? ?? '',
+      geo: geo == null ? const Geo(lat: 0, lng: 0) : Geo.fromJson(geo),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {'city': city, 'geo': geo.toJson()};
+}
+
 class User {
   const User({
     required this.id,
@@ -6,7 +37,7 @@ class User {
     required this.email,
     required this.phone,
     required this.website,
-    required this.city,
+    required this.address,
   });
 
   final int id;
@@ -15,10 +46,11 @@ class User {
   final String email;
   final String phone;
   final String website;
-  final String city;
+  final Address address;
+
+  String get city => address.city;
 
   factory User.fromJson(Map<String, dynamic> j) {
-    final address = j['address'] as Map<String, dynamic>? ?? const {};
     return User(
       id: j['id'] as int? ?? 0,
       name: j['name'] as String? ?? '',
@@ -26,7 +58,7 @@ class User {
       email: j['email'] as String? ?? '',
       phone: j['phone'] as String? ?? '',
       website: j['website'] as String? ?? '',
-      city: address['city'] as String? ?? '',
+      address: Address.fromJson(j['address'] as Map<String, dynamic>? ?? const {}),
     );
   }
 
@@ -37,7 +69,7 @@ class User {
     'email': email,
     'phone': phone,
     'website': website,
-    'address': {'city': city},
+    'address': address.toJson(),
   };
 
   String get phoneDigits =>
