@@ -5,10 +5,12 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 
 import '../storage/secure_store.dart';
-import 'exceptions.dart';
+import 'api_exceptions.dart';
 
 class ApiClient {
-  ApiClient(this._client, this._store);
+  ApiClient(this._store, {http.Client? client})
+      : _client = client ?? http.Client();
+
 
   static const _base = 'https://jsonplaceholder.typicode.com';
 

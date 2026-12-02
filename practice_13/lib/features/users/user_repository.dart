@@ -1,5 +1,5 @@
-import '../../core/network/api_client.dart';
-import '../../core/network/exceptions.dart';
+import '../../core/api/api_client.dart';
+import '../../core/api/api_exceptions.dart';
 import 'user.dart';
 import 'users_cache.dart';
 

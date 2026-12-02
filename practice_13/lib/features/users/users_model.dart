@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-import '../../core/network/exceptions.dart';
+import '../../core/api/api_exceptions.dart';
 import 'user.dart';
 import 'user_repository.dart';
 
