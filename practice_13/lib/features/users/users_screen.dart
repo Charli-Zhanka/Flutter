@@ -7,8 +7,10 @@ import '../profile/profile_screen.dart';
 import '../settings/settings_model.dart';
 import '../settings/settings_screen.dart';
 import 'user.dart';
-import 'user_detail_screen.dart';
 import 'users_model.dart';
+import 'widgets/offline_banner.dart';
+import 'widgets/user_tile.dart';
+import 'widgets/users_error_view.dart';
 
 class UsersScreen extends StatefulWidget {
   const UsersScreen({super.key});
@@ -62,45 +64,19 @@ class _UsersScreenState extends State<UsersScreen> {
         return const Center(child: CircularProgressIndicator());
       }
       if (model.error != null) {
-        return Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.wifi_off, size: 64),
-              const SizedBox(height: 12),
-          Text('${model.error}'),
-
-              const SizedBox(height: 12),
-              FilledButton(onPressed: model.load, child: const Text('Retry')),
-            ],
-          ),
+        return UsersErrorView(
+          message: '${model.error}',
+          onRetry: model.load,
         );
       }
     }
     return Column(
       children: [
-        if (model.fromCache)
-          MaterialBanner(
-            content: const Text('Saved data · no connection'),
-            actions: [
-              TextButton(onPressed: model.load, child: const Text('Retry')),
-            ],
-          ),
+        if (model.fromCache) OfflineBanner(onRetry: model.load),
         Expanded(
           child: ListView.builder(
             itemCount: users.length,
-            itemBuilder: (context, i) {
-              final u = users[i];
-              return ListTile(
-                title: Text(u.name),
-                subtitle: Text('${u.email} · ${u.city}'),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => UserDetailScreen(user: u),
-                  ),
-                ),
-              );
-            },
+            itemBuilder: (context, i) => UserTile(user: users[i]),
           ),
         ),
       ],
