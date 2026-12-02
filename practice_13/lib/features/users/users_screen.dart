@@ -61,18 +61,15 @@ class _UsersScreenState extends State<UsersScreen> {
       if (model.loading) {
         return const Center(child: CircularProgressIndicator());
       }
-      if (model.offline || model.error != null) {
+      if (model.error != null) {
         return Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               const Icon(Icons.wifi_off, size: 64),
               const SizedBox(height: 12),
-              Text(
-                model.offline
-                    ? 'Offline — no saved data'
-                    : 'Error: ${model.error}',
-              ),
+          Text('${model.error}'),
+
               const SizedBox(height: 12),
               FilledButton(onPressed: model.load, child: const Text('Retry')),
             ],

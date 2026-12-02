@@ -24,6 +24,7 @@ Future<void> main() async {
   final token = await store.readToken();
 
   final api = ApiClient(store);
+  final UserRepository repo = HttpUserRepository(api, UsersCache());
 
   runApp(
     MultiProvider(
@@ -35,7 +36,7 @@ Future<void> main() async {
         ),
         ChangeNotifierProvider(create: (_) => AuthModel(store, token: token)),
         ChangeNotifierProvider(
-          create: (_) => UsersModel(UserRepository(api, UsersCache())),
+          create: (_) => UsersModel(repo),
         ),
       ],
       child: const App(),

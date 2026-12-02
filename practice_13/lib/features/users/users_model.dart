@@ -11,23 +11,19 @@ class UsersModel extends ChangeNotifier {
 
   List<User> items = const [];
   bool loading = false;
-  bool offline = false;
-  String? error;
+  ApiException? error;
   bool fromCache = false;
 
   Future<void> load() async {
     loading = true;
-    offline = false;
     error = null;
     notifyListeners();
     try {
       final r = await _repo.getAll();
       items = r.items;
       fromCache = r.fromCache;
-    } on NoConnectionException {
-      offline = true;
-    } catch (e) {
-      error = e.toString();
+    } on ApiException catch (e) {
+      error = e;
     }
     loading = false;
     notifyListeners();

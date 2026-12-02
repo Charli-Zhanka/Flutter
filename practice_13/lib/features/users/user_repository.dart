@@ -3,8 +3,16 @@ import '../../core/api/api_exception.dart';
 import 'user.dart';
 import 'users_cache.dart';
 
-class UserRepository {
-  UserRepository(this._api, this._cache);
+typedef UsersResult = ({List<User> items, bool fromCache});
+
+abstract interface class UserRepository {
+  Future<UsersResult> getAll();
+  Future<User> getById(int id);
+  Future<User> create(User draft);
+}
+
+class HttpUserRepository implements UserRepository {
+  HttpUserRepository(this._api, this._cache);
 
   final ApiClient _api;
   final UsersCache _cache;
@@ -14,7 +22,8 @@ class UserRepository {
     return [for (final m in data) User.fromJson(m as Map<String, dynamic>)];
   }
 
-  Future<({List<User> items, bool fromCache})> getAll() async {
+  @override
+  Future<UsersResult> getAll() async {
     try {
       final fresh = await _fetch();
       await _cache.save(fresh);
@@ -24,5 +33,17 @@ class UserRepository {
       if (saved == null) rethrow;
       return (items: saved, fromCache: true);
     }
+  }
+
+  @override
+  Future<User> getById(int id) async {
+    final data = await _api.getJson('/users/$id');
+    return User.fromJson(data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<User> create(User draft) async {
+    final data = await _api.postJson('/users', draft.toJson());
+    return User.fromJson(data as Map<String, dynamic>);
   }
 }
