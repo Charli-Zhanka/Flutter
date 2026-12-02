@@ -37,4 +37,13 @@ void main() {
 
     expect(() => User.fromJson(map), throwsA(isA<TypeError>()));
   });
+
+  test('Geo.fromJson throws TypeError when lat is not a String', () {
+    final badGeo = <String, dynamic>{
+      'lat': -37.3159,
+      'lng': '81.1496',
+    };
+
+    expect(() => Geo.fromJson(badGeo), throwsA(isA<TypeError>()));
+  });
 }

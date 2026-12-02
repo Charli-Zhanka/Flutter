@@ -18,8 +18,12 @@ class HttpUserRepository implements UserRepository {
   final UsersCache _cache;
 
   Future<List<User>> _fetch() async {
-    final data = await _api.getJson('/users') as List<dynamic>;
-    return [for (final m in data) User.fromJson(m as Map<String, dynamic>)];
+    try {
+      final data = await _api.getJson('/users') as List<dynamic>;
+      return [for (final m in data) User.fromJson(m as Map<String, dynamic>)];
+    } on TypeError {
+      throw const BadResponseException('users: lat is not a String');
+    }
   }
 
   @override
@@ -37,13 +41,21 @@ class HttpUserRepository implements UserRepository {
 
   @override
   Future<User> getById(int id) async {
-    final data = await _api.getJson('/users/$id');
-    return User.fromJson(data as Map<String, dynamic>);
+    try {
+      final data = await _api.getJson('/users/$id');
+      return User.fromJson(data as Map<String, dynamic>);
+    } on TypeError {
+      throw const BadResponseException('users: lat is not a String');
+    }
   }
 
   @override
   Future<User> create(User draft) async {
-    final data = await _api.postJson('/users', draft.toJson());
-    return User.fromJson(data as Map<String, dynamic>);
+    try {
+      final data = await _api.postJson('/users', draft.toJson());
+      return User.fromJson(data as Map<String, dynamic>);
+    } on TypeError {
+      throw const BadResponseException('users: lat is not a String');
+    }
   }
 }

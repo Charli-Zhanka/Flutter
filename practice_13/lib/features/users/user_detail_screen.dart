@@ -22,6 +22,8 @@ class UserDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final geo = user.address.geo;
+
     return Scaffold(
       appBar: AppBar(title: Text(user.name)),
       body: ListView(
@@ -42,6 +44,11 @@ class UserDetailScreen extends StatelessWidget {
             leading: const Icon(Icons.public),
             title: Text(user.website),
             onTap: () => _open(context, Uri.parse('https://${user.website}')),
+          ),
+          ListTile(
+            leading: const Icon(Icons.location_city),
+            title: Text(user.city.isEmpty ? 'Unknown city' : user.city),
+            subtitle: Text('lat: ${geo.lat}, lng: ${geo.lng}'),
           ),
           if (kDebugMode)
             Padding(

@@ -72,4 +72,21 @@ void main() {
       throwsA(isA<NoConnectionException>()),
     );
   });
+  test('invalid lat type throws BadResponseException', () async {
+    final client = MockClient(
+          (_) async => http.Response(
+        '[{"id":1,"name":"Leanne","username":"Bret","email":"a@b.c","phone":"123","website":"x.org","address":{"city":"City","geo":{"lat":-37.3159,"lng":"81.1496"}}}]',
+        200,
+      ),
+    );
+    final repo = HttpUserRepository(
+      ApiClient(_FakeStore(), client: client),
+      _EmptyCache(),
+    );
+
+    await expectLater(
+          () => repo.getAll(),
+      throwsA(isA<BadResponseException>()),
+    );
+  });
 }
