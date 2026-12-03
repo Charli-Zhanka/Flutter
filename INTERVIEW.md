@@ -130,3 +130,16 @@ GitHub is a platform for hosting Git repositories. I uploaded my Flutter project
 - ⭐ What is Provider?
 - ⭐ What is asynchronous programming?
 - ⭐ What is unit testing?
+# My Project Stories
+
+## 1. Bug Story ⭐
+
+During development, I had errors in my Flutter project. Some classes and methods were not recognized. At first, I thought the problem was in the code. Then I checked imports and fixed the missing dependencies and methods. After that, the project worked correctly. Now I check errors step by step.
+
+## 2. Design Decision ⭐
+
+In my Users App, I used the Repository pattern. I chose this approach because it separates data operations from the user interface. It also makes the project easier to test and maintain. Another option was to put all data logic inside the screen, but this would make the code harder to manage.
+
+## 3. What I Would Improve ⭐
+
+If I had more time, I would improve my Users App. I would add more unit tests and improve the user interface. I would also make error messages clearer. These changes would make the application more comfortable and reliable.
