@@ -1,17 +1,56 @@
-# practice12
+# Users App
 
-A new Flutter project.
+A Flutter REST Client for viewing and managing users.
+
+## Features
+- View users
+- Search users
+- Offline cache
+- Fake data mode
+- API error handling
+
+## Screenshots
+- Main screen
+- User details screen
+- Offline mode
+- Error state
 
 ## Getting Started
 
-This project is a starting point for a Flutter application.
+Install dependencies:
 
-A few resources to get you started if this is your first Flutter project:
+```bash
+flutter pub get
+```
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+Run with fake data:
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```bash
+flutter run --dart-define=USE_FAKES=true
+```
+
+Run with production environment:
+
+```bash
+flutter run --dart-define-from-file=env/prod.json
+```
+
+## Architecture
+- `core/` — application configuration and environment
+- `features/users/` — user models and repository
+- `features/profile/` — profile and settings
+- `features/` — application screens and logic
+- `test/` — automated tests
+
+## Tests
+
+10 tests passed.
+
+## Release
+
+[Download the latest release](https://github.com/Charli-Zhanka/Flutter/releases)
+
+## Built With
+- Flutter
+- Dart
+- Provider
