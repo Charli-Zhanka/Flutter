@@ -54,3 +54,4 @@ key.properties
 env/*.local.json
 releases/**/symbols/
 build/symbols/
+android/build/reports/

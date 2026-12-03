@@ -2,19 +2,25 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../auth/auth_model.dart';
-import '../users/about_screen.dart';
+import '../profile/profile_screen.dart';
 import '../users/users_model.dart';
 import 'settings_model.dart';
+import 'about_screen.dart';
+
+import 'package:flutter/foundation.dart';
+
+const _hosts = ['jsonplaceholder.typicode.com', 'example.com'];
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final s = context.watch<SettingsModel>();
-    final users = context.watch<UsersModel>().items;
-    final cities = {for (final u in users) u.city}.toList()..sort();
-    final selected = cities.contains(s.city) ? s.city : null;
+    final settings = context.watch<SettingsModel>();
+    final users = context.watch<UsersModel>();
+    final cities = {for (final u in users.items) u.address.city}.toList()
+      ..sort();
+    final selected = cities.contains(settings.city) ? settings.city : null;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
@@ -22,11 +28,30 @@ class SettingsScreen extends StatelessWidget {
         children: [
           SwitchListTile(
             title: const Text('Dark mode'),
-            value: s.dark,
-            onChanged: s.setDark,
+            value: settings.dark,
+            onChanged: settings.setDark,
           ),
+          if (kDebugMode)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: DropdownButtonFormField<String>(
+                initialValue: _hosts.contains(settings.host)
+                    ? settings.host
+                    : _hosts.first,
+                decoration: const InputDecoration(
+                  labelText: 'API Host (Debug only)',
+                ),
+                items: [
+                  for (final host in _hosts)
+                    DropdownMenuItem(value: host, child: Text(host)),
+                ],
+                onChanged: (value) {
+                  if (value != null) settings.setHost(value);
+                },
+              ),
+            ),
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: DropdownButtonFormField<String?>(
               initialValue: selected,
               decoration: const InputDecoration(labelText: 'City filter'),
@@ -38,8 +63,17 @@ class SettingsScreen extends StatelessWidget {
                 for (final c in cities)
                   DropdownMenuItem<String?>(value: c, child: Text(c)),
               ],
-              onChanged: s.setCity,
+              onChanged: settings.setCity,
             ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.account_circle),
+            title: const Text('Profile photo'),
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const ProfileScreen()),
+              );
+            },
           ),
           ListTile(
             leading: const Icon(Icons.info_outline),
@@ -53,10 +87,11 @@ class SettingsScreen extends StatelessWidget {
           ListTile(
             leading: const Icon(Icons.logout),
             title: const Text('Sign out'),
-            onTap: () {
+            onTap: () async {
               final auth = context.read<AuthModel>();
-              Navigator.of(context).popUntil((r) => r.isFirst);
-              auth.logout();
+              final nav = Navigator.of(context);
+              await auth.logout();
+              nav.popUntil((route) => route.isFirst);
             },
           ),
         ],

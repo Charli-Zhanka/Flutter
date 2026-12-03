@@ -9,6 +9,20 @@ import 'package:practice_14/features/users/user_repository.dart';
 import 'package:practice_14/features/users/users_model.dart';
 import 'package:practice_14/features/users/users_screen.dart';
 import 'package:provider/provider.dart';
+import 'package:http/http.dart' as http;
+import 'package:practice_14/core/api/api_client.dart';
+import 'package:practice_14/core/storage/secure_store.dart';
+
+class _FakeStore implements SecureStore {
+  @override
+  Future<void> clear() async {}
+
+  @override
+  Future<String?> readToken() async => null;
+
+  @override
+  Future<void> saveToken(String token) async {}
+}
 
 class _FakeSettingsModel extends ChangeNotifier implements SettingsModel {
   @override
@@ -21,13 +35,24 @@ class _FakeSettingsModel extends ChangeNotifier implements SettingsModel {
   String? get avatarPath => null;
 
   @override
+  String host = 'jsonplaceholder.typicode.com';
+
+  @override
+  late final ApiClient api = ApiClient(http.Client(), _FakeStore());
+
+  @override
   Future<void> setDark(bool v) async {}
 
   @override
   Future<void> setCity(String? c) async {}
 
   @override
-  Future<void> setAvatarPath(String? p) async {}
+  Future<void> setAvatar(String? p) async {}
+
+  @override
+  Future<void> setHost(String value) async {
+    host = value;
+  }
 }
 
 class _RetryHangsRepo implements UserRepository {

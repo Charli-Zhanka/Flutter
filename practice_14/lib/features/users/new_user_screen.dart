@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../core/api/api_exception.dart';
-import 'widgets/user.dart';
-import 'widgets/users_model.dart';
+import '../../core/api/api_exception.dart';
+import 'user.dart';
+import 'users_model.dart';
 
 String _message(ApiException e) => switch (e) {
   NoConnectionException() => 'No connection. Try again.',
@@ -80,7 +80,7 @@ class _NewUserScreenState extends State<NewUserScreen> {
                 controller: _username,
                 decoration: const InputDecoration(labelText: 'Username'),
                 validator: (v) =>
-                (v == null || v.trim().isEmpty || v.trim().contains(' '))
+                    (v == null || v.trim().isEmpty || v.trim().contains(' '))
                     ? 'Username without spaces'
                     : null,
               ),
@@ -89,9 +89,9 @@ class _NewUserScreenState extends State<NewUserScreen> {
                 keyboardType: TextInputType.emailAddress,
                 decoration: const InputDecoration(labelText: 'Email'),
                 validator: (v) =>
-                (v == null ||
-                    !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-                        .hasMatch(v.trim()))
+                    (v == null ||
+                        !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                            .hasMatch(v.trim()))
                     ? 'Enter a valid email'
                     : null,
               ),
@@ -100,10 +100,10 @@ class _NewUserScreenState extends State<NewUserScreen> {
                 onPressed: _saving ? null : _save,
                 child: _saving
                     ? const SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
                     : const Text('Save'),
               ),
             ],

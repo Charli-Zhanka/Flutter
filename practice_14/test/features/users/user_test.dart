@@ -32,17 +32,13 @@ void main() {
   });
 
   test('throws TypeError when id is a string', () {
-    final map = jsonDecode(sampleJson) as Map<String, dynamic>
-      ..['id'] = '1';
+    final map = jsonDecode(sampleJson) as Map<String, dynamic>..['id'] = '1';
 
     expect(() => User.fromJson(map), throwsA(isA<TypeError>()));
   });
 
   test('Geo.fromJson throws TypeError when lat is not a String', () {
-    final badGeo = <String, dynamic>{
-      'lat': -37.3159,
-      'lng': '81.1496',
-    };
+    final badGeo = <String, dynamic>{'lat': -37.3159, 'lng': '81.1496'};
 
     expect(() => Geo.fromJson(badGeo), throwsA(isA<TypeError>()));
   });

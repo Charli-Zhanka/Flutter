@@ -33,15 +33,16 @@ class _EmptyCache implements UsersCache {
 
 void main() {
   test('404 throws NotFoundException', () async {
-    final client =
-    MockClient((_) async => http.Response('{"error":"gone"}', 404));
+    final client = MockClient(
+      (_) async => http.Response('{"error":"gone"}', 404),
+    );
     final repo = HttpUserRepository(
-      ApiClient(_FakeStore(), client: client),
+      ApiClient(client, _FakeStore()),
       _EmptyCache(),
     );
 
     await expectLater(
-          () => repo.getById(99),
+      () => repo.getById(99),
       throwsA(isA<NotFoundException>()),
     );
   });
@@ -49,43 +50,39 @@ void main() {
   test('500 throws ServerException', () async {
     final client = MockClient((_) async => http.Response('error', 500));
     final repo = HttpUserRepository(
-      ApiClient(_FakeStore(), client: client),
+      ApiClient(client, _FakeStore()),
       _EmptyCache(),
     );
 
-    await expectLater(
-          () => repo.getById(1),
-      throwsA(isA<ServerException>()),
-    );
+    await expectLater(() => repo.getById(1), throwsA(isA<ServerException>()));
   });
 
   test('SocketException throws NoConnectionException', () async {
-    final client =
-    MockClient((_) async => throw const SocketException('down'));
+    final client = MockClient((_) async => throw const SocketException('down'));
     final repo = HttpUserRepository(
-      ApiClient(_FakeStore(), client: client),
+      ApiClient(client, _FakeStore()),
       _EmptyCache(),
     );
 
     await expectLater(
-          () => repo.getAll(),
+      () => repo.getAll(),
       throwsA(isA<NoConnectionException>()),
     );
   });
   test('invalid lat type throws BadResponseException', () async {
     final client = MockClient(
-          (_) async => http.Response(
+      (_) async => http.Response(
         '[{"id":1,"name":"Leanne","username":"Bret","email":"a@b.c","phone":"123","website":"x.org","address":{"city":"City","geo":{"lat":-37.3159,"lng":"81.1496"}}}]',
         200,
       ),
     );
     final repo = HttpUserRepository(
-      ApiClient(_FakeStore(), client: client),
+      ApiClient(client, _FakeStore()),
       _EmptyCache(),
     );
 
     await expectLater(
-          () => repo.getAll(),
+      () => repo.getAll(),
       throwsA(isA<BadResponseException>()),
     );
   });

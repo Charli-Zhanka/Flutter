@@ -1,30 +1,31 @@
-/// The whole error vocabulary of the data layer.
 sealed class ApiException implements Exception {
   const ApiException();
 }
 
-final class NoConnectionException extends ApiException {
+// no response at all: SocketException or a timeout
+class NoConnectionException extends ApiException {
   const NoConnectionException();
-  @override
-  String toString() => 'No connection';
 }
 
-final class NotFoundException extends ApiException {
+// their server: 5xx
+class ServerException extends ApiException {
+  const ServerException(this.status);
+
+  final int status;
+}
+
+// my request: 4xx
+class NotFoundException extends ApiException {
   const NotFoundException();
-  @override
-  String toString() => 'Not found';
 }
 
-final class ServerException extends ApiException {
-  const ServerException(this.statusCode);
-  final int statusCode;
-  @override
-  String toString() => 'Server error $statusCode';
+class UnauthorizedException extends ApiException {
+  const UnauthorizedException();
 }
 
-final class BadResponseException extends ApiException {
-  const BadResponseException(this.message);
-  final String message;
-  @override
-  String toString() => 'Bad response: $message';
+// JSON we could not read: a bug report, not a Retry
+class BadResponseException extends ApiException {
+  const BadResponseException([this.detail]);
+
+  final String? detail;
 }

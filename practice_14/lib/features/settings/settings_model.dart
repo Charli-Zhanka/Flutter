@@ -1,21 +1,24 @@
-// ignore_for_file: prefer_initializing_formals
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../core/api/api_client.dart';
 
 class SettingsModel extends ChangeNotifier {
   SettingsModel(
     this._prefs, {
-    required bool dark,
-    String? city,
-    String? avatarPath,
-  }) : _dark = dark,
-       _city = city,
-       _avatarPath = avatarPath;
+    required this._dark,
+    this._city,
+    this._avatarPath,
+    required this.host,
+    required this.api,
+  });
 
   final SharedPreferencesAsync _prefs;
+  final ApiClient api;
   bool _dark;
   String? _city;
   String? _avatarPath;
+  String host;
 
   bool get dark => _dark;
   String? get city => _city;
@@ -37,13 +40,20 @@ class SettingsModel extends ChangeNotifier {
     }
   }
 
-  Future<void> setAvatarPath(String? p) async {
-    _avatarPath = p;
+  Future<void> setAvatar(String? path) async {
+    _avatarPath = path;
     notifyListeners();
-    if (p == null) {
+    if (path == null) {
       await _prefs.remove('avatarPath');
     } else {
-      await _prefs.setString('avatarPath', p);
+      await _prefs.setString('avatarPath', path);
     }
+  }
+
+  Future<void> setHost(String value) async {
+    host = value;
+    api.host = value;
+    notifyListeners();
+    await _prefs.setString('apiHost', value);
   }
 }

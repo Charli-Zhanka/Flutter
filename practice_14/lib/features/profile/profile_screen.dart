@@ -8,70 +8,91 @@ import 'package:provider/provider.dart';
 
 import '../settings/settings_model.dart';
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
-  Future<void> _pick(BuildContext context, ImageSource source) async {
-    final settings = context.read<SettingsModel>();
-    final picked = await ImagePicker().pickImage(
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  final _picker = ImagePicker();
+
+  Future<void> _pick(ImageSource source) async {
+    final picked = await _picker.pickImage(
       source: source,
       maxWidth: 1024,
       imageQuality: 85,
     );
     if (picked == null) return;
     final dir = await getApplicationDocumentsDirectory();
-    final saved = await File(picked.path).copy('${dir.path}/avatar.jpg');
-    await FileImage(saved).evict();
-    await settings.setAvatarPath(saved.path);
+    final dest = File('${dir.path}${Platform.pathSeparator}avatar.jpg');
+    await File(picked.path).copy(dest.path);
+    await FileImage(dest).evict();
+    if (!mounted) return;
+    await context.read<SettingsModel>().setAvatar(dest.path);
   }
 
-  Future<void> _takePhoto(BuildContext context) async {
+  Future<void> _takePhoto() async {
     final status = await Permission.camera.request();
-    if (!context.mounted) return;
-
-    if (status.isGranted || status.isLimited) {
-      await _pick(context, ImageSource.camera);
-    } else if (status.isPermanentlyDenied) {
-      await showDialog<void>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: const Text('Camera is blocked'),
-          content: const Text(
-            'Allow camera access in Settings to take a photo.',
+    if (!mounted) return;
+    switch (status) {
+      case PermissionStatus.granted:
+      case PermissionStatus.limited:
+      case PermissionStatus.provisional:
+        await _pick(ImageSource.camera);
+      case PermissionStatus.denied:
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'The camera is needed to take a photo. '
+              'You can still choose one from the gallery.',
+            ),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancel'),
-            ),
-            TextButton(
-              onPressed: () async {
-                Navigator.pop(ctx);
-                await openAppSettings();
-              },
-              child: const Text('Open settings'),
-            ),
-          ],
-        ),
-      );
-    } else if (status.isRestricted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Camera is restricted on this device.')),
-      );
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Camera permission is needed to take a photo.'),
-        ),
-      );
+        );
+      case PermissionStatus.restricted:
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('The camera is restricted on this device.'),
+          ),
+        );
+      case PermissionStatus.permanentlyDenied:
+        await _showSettingsDialog();
     }
+  }
+
+  Future<void> _showSettingsDialog() async {
+    final open = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Camera access is off'),
+        content: const Text(
+          'The system will not ask again. Open the app settings and allow '
+          'the camera, or choose a photo from the gallery instead.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Not now'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Open settings'),
+          ),
+        ],
+      ),
+    );
+    if (open == true) await openAppSettings();
   }
 
   @override
   Widget build(BuildContext context) {
-    final path = context.watch<SettingsModel>().avatarPath;
-    final file = path == null ? null : File(path);
-    final hasPhoto = file != null && file.existsSync();
+    final path = context.select<SettingsModel, String?>((s) => s.avatarPath);
+    ImageProvider? image;
+    if (path != null) {
+      final file = File(path);
+      if (file.existsSync()) image = FileImage(file);
+    }
 
     return Scaffold(
       appBar: AppBar(title: const Text('Profile')),
@@ -81,20 +102,22 @@ class ProfileScreen extends StatelessWidget {
           children: [
             CircleAvatar(
               radius: 56,
-              backgroundImage: hasPhoto ? FileImage(file) : null,
-              child: hasPhoto
-                  ? null
-                  : const Text('U', style: TextStyle(fontSize: 32)),
+              backgroundImage: image,
+              child: image == null
+                  ? const Text('ME', style: TextStyle(fontSize: 32))
+                  : null,
             ),
             const SizedBox(height: 24),
-            FilledButton(
-              onPressed: () => _pick(context, ImageSource.gallery),
-              child: const Text('Choose photo'),
+            FilledButton.icon(
+              onPressed: () => _pick(ImageSource.gallery),
+              icon: const Icon(Icons.photo_library),
+              label: const Text('Choose photo'),
             ),
-            const SizedBox(height: 8),
-            OutlinedButton(
-              onPressed: () => _takePhoto(context),
-              child: const Text('Take photo'),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: _takePhoto,
+              icon: const Icon(Icons.photo_camera),
+              label: const Text('Take photo'),
             ),
           ],
         ),
